@@ -15,9 +15,9 @@
   "author": "Jeremy Irvine <jezzairves@gmail.com>",
   "license": "ISC",
   "devDependencies": {
-    "typescript": "^4.5.3"
+    "typescript": "^4.9.5"
   },
   "dependencies": {
-    "axios": "^0.24.0"
+    "axios": "^0.34.0"
   }
 }
