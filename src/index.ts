@@ -1,9 +1,10 @@
 import axios, {AxiosResponse} from 'axios'
-import { RWLoginResponse, RWResponse, BasicOrder as _BasicOrder } from "./types"
+import { RWLoginResponse, RWResponse, BasicOrder as _BasicOrder, BasicTransfer as _BasicTransfer } from "./types"
 import * as Errors from './errors'
 import * as Util from './util'
 
 export type BasicOrder = _BasicOrder;
+export type BasicTransfer = _BasicTransfer;
 
 export class RentalWorks {
 	baseURL: string;
@@ -357,7 +358,7 @@ export class RentalWorks {
 
 
 
-	async getTransfers(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
+	async getTransfers<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -416,8 +417,9 @@ export class RentalWorks {
 			}
 
 			let req = await axios.post(`${this.baseURL}/api/v1/transferorder/browse`, payload, { headers })
+      let data = Util.parseResponseDeals(req.data);
 
-			return Util.parseResponseDeals(req.data)
+			return data.map(d => d.Rows as T);
 		}
 
 		async getQuoteItems(quoteId: string): Promise<RWResponse[]> {		
