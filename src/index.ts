@@ -1,7 +1,9 @@
 import axios, {AxiosResponse} from 'axios'
-import { RWLoginResponse, RWResponse } from "./types"
+import { RWLoginResponse, RWResponse, BasicOrder as _BasicOrder } from "./types"
 import * as Errors from './errors'
 import * as Util from './util'
+
+export type BasicOrder = _BasicOrder;
 
 export class RentalWorks {
 	baseURL: string;
