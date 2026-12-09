@@ -1,7 +1,5 @@
-
-
 import axios, {AxiosResponse} from 'axios'
-import * as Types from './types'
+import { RWLoginResponse, RWResponse } from "./types"
 import * as Errors from './errors'
 import * as Util from './util'
 
@@ -10,13 +8,12 @@ export class RentalWorks {
 	token: string;
 
 	constructor(baseURL: string, token?: string) {
-
 		this.baseURL = baseURL
 		if(!token) this.token = ""
 		else this.token = token
 	}
 
-	async login(username: string, password: string): Promise<Types.RWLoginResponse> {
+	async login(username: string, password: string): Promise<RWLoginResponse> {
 		let request = await axios.post(`${this.baseURL}/api/v1/jwt`, {
 			Username: username,
 			Password: password
@@ -36,7 +33,7 @@ export class RentalWorks {
 		}
 	}
 
-	async getWarehouses(): Promise<Types.RWResponse[]> {
+	async getWarehouses(): Promise<RWResponse[]> {
 		if(this.token.length <= 0)
 		{
 			throw new Errors.RWNoTokenError()
@@ -75,7 +72,7 @@ export class RentalWorks {
 		}
 	}
 
-	async getQuotes(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+	async getQuotes(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -140,7 +137,7 @@ export class RentalWorks {
 	}
 
 
-	async getOrders(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+	async getOrders(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -206,7 +203,7 @@ export class RentalWorks {
 
 
 
-	async getTransfers(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+	async getTransfers(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -269,7 +266,7 @@ export class RentalWorks {
 			return Util.parseResponseDeals(req.data)
 		}
 
-		async getQuoteItems(quoteId: string): Promise<Types.RWResponse[]> {		
+		async getQuoteItems(quoteId: string): Promise<RWResponse[]> {		
 			let headers = {
 				Authorization: `Bearer ${this.token}`,
 				'x-requested-with': "XMLHttpRequest"
@@ -278,7 +275,7 @@ export class RentalWorks {
 			let pageSize = 500
 			let page = 1
 			let totalPages = 1
-			let data: Types.RWResponse[] = []
+			let data: RWResponse[] = []
 			do {
 				let payload: Record<string, any> = {
 							"miscfields": {
@@ -373,7 +370,7 @@ export class RentalWorks {
 
 
 
-		async getOrderItems(orderId: string): Promise<Types.RWResponse[]> {		
+		async getOrderItems(orderId: string): Promise<RWResponse[]> {		
 			let headers = {
 				Authorization: `Bearer ${this.token}`,
 				'x-requested-with': "XMLHttpRequest"
@@ -382,7 +379,7 @@ export class RentalWorks {
 			let pageSize = 500
 			let page = 1
 			let totalPages = 1
-			let data: Types.RWResponse[] = []
+			let data: RWResponse[] = []
 			do {
 				let payload: Record<string, any> = {
 							"miscfields": {
@@ -585,7 +582,7 @@ export class RentalWorks {
 				return ret	
 			}
 
-			async getItems(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+			async getItems(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
 				let payload: Record<any, any> = {
 					"miscfields": {
 							"length": 0
@@ -707,7 +704,7 @@ export class RentalWorks {
 				return Util.parseResponseDeals(req.data)
 			}
 
-      async getOrder(orderId: string): Promise<Types.RWResponse | Record<string, any>> {
+      async getOrder<T>(orderId: string): Promise<T> {
         let headers = {
           'Authorization': `Bearer ${this.token}`,
           'x-requested-with': "XMLHttpRequest"
@@ -719,16 +716,14 @@ export class RentalWorks {
           })
 
           return {
-            Rows: {
               ...req.data
-            }
-          }
+          } as T;
         } catch(e: any) {
           return e.response.data
         }
       }
 
-      async getVenue(venueId: string): Promise<Types.RWResponse | Record<string, any>> {
+      async getVenue(venueId: string): Promise<RWResponse | Record<string, any>> {
         
         let headers = {
           'Authorization': `Bearer ${this.token}`,
@@ -750,7 +745,7 @@ export class RentalWorks {
         }
       }
 
-      async updateOrder(orderId: string, data: Record<string, any>): Promise<Types.RWResponse | Record<string, any>> {
+      async updateOrder(orderId: string, data: Record<string, any>): Promise<RWResponse | Record<string, any>> {
         let headers = {
           'Authorization': `Bearer ${this.token}`,
           'x-requested-with': "XMLHttpRequest"
