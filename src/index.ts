@@ -139,7 +139,7 @@ export class RentalWorks {
 	}
 
 
-	async getOrders(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
+	async getOrders<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -177,6 +177,158 @@ export class RentalWorks {
 						"ALL"
 					]
 				},
+    "fields": [
+        {
+          "value": "OrderId",
+          "text": "OrderId",
+          "selected": true
+        },
+        {
+          "value": "OrderTypeId",
+          "text": "OrderTypeId",
+          "selected": true
+        },
+        {
+          "value": "OrderNumber",
+          "text": "OrderNumber",
+          "selected": true
+        },
+        {
+          "value": "NumberColor",
+          "text": "NumberColor",
+          "selected": true
+        },
+        {
+          "value": "Description",
+          "text": "Description",
+          "selected": true
+        },
+        {
+          "value": "DescriptionColor",
+          "text": "DescriptionColor",
+          "selected": true
+        },
+        {
+          "value": "Deal",
+          "text": "Deal",
+          "selected": true
+        },
+        {
+          "value": "UnassignedSubsColor",
+          "text": "UnassignedSubsColor",
+          "selected": true
+        },
+        {
+          "value": "StatusDate",
+          "text": "StatusDate",
+          "selected": true
+        },
+        {
+          "value": "Status",
+          "text": "Status",
+          "selected": true
+        },
+        {
+          "value": "StatusColor",
+          "text": "StatusColor",
+          "selected": true
+        },
+        {
+          "value": "Location",
+          "text": "Location",
+          "selected": true
+        },
+        {
+          "value": "Agent",
+          "text": "Agent",
+          "selected": true
+        },
+        {
+          "value": "WarehouseCode",
+          "text": "WarehouseCode",
+          "selected": true
+        },
+        {
+          "value": "WarehouseColor",
+          "text": "WarehouseColor",
+          "selected": true
+        },
+        {
+          "value": "Prep Warehouse",
+          "text": "Prep Warehouse",
+          "selected": true
+        },
+        {
+          "value": "PickDate",
+          "text": "PickDate",
+          "selected": true
+        },
+        {
+          "value": "EstimatedStartDate",
+          "text": "EstimatedStartDate",
+          "selected": true
+        },
+        {
+          "value": "TestDate",
+          "text": "TestDate",
+          "selected": true
+        },
+        {
+          "value": "PrepDate",
+          "text": "PrepDate",
+          "selected": true
+        },
+        {
+          "value": "EstimatedStopDate",
+          "text": "EstimatedStopDate",
+          "selected": true
+        },
+        {
+          "value": "Inbound Notes",
+          "text": "Inbound Notes",
+          "selected": true
+        },
+        {
+          "value": "OutDeliveryToLocation",
+          "text": "OutDeliveryToLocation",
+          "selected": true
+        },
+        {
+          "value": "ReferenceNumber",
+          "text": "ReferenceNumber",
+          "selected": true
+        },
+        {
+          "value": "Label Color",
+          "text": "Label Color",
+          "selected": true
+        },
+        {
+          "value": "Asset Notes",
+          "text": "Asset Notes",
+          "selected": true
+        },
+        {
+          "value": "Total",
+          "text": "Total",
+          "selected": true
+        },
+        {
+          "value": "PoNumberColor",
+          "text": "PoNumberColor",
+          "selected": true
+        },
+        {
+          "value": "Outbound Freight",
+          "text": "Outbound Freight",
+          "selected": true
+        },
+        {
+          "value": "Inbound Freight",
+          "text": "Inbound Freight",
+          "selected": true
+        }
+      ],
 				"requestid": "ce4d256e-8540-477e-b87f-6be75cc3db1d",
 				"clientVersion": "2019.1.2.170"
 			}
@@ -198,9 +350,9 @@ export class RentalWorks {
 			}
 
 			let req = await axios.post(`${this.baseURL}/api/v1/order/browse`, payload, { headers })
-			
+      let data = Util.parseResponseDeals(req.data);
 
-			return Util.parseResponseDeals(req.data)
+      return data.map(d => d.Rows as T);
 		}
 
 
