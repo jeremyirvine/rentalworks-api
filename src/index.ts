@@ -6,6 +6,7 @@ import * as Util from './util'
 export type RWLoginResponse = Types.RWLoginResponse;
 export type RWResponse      = Types.RWResponse;
 export type RWWarehouse     = Types.RWWarehouse;
+export type RWVenue         = Types.RWVenue;
 
 export type BasicOrder      = Types.BasicOrder;
 export type BasicTransfer   = Types.BasicTransfer;
@@ -885,26 +886,23 @@ export class RentalWorks {
         }
       }
 
-      async getVenue(venueId: string): Promise<RWResponse | Record<string, any>> {
+      async getVenue(venueId: string): Promise<RWVenue> {
         
         let headers = {
           'Authorization': `Bearer ${this.token}`,
           'x-requested-with': "XMLHttpRequest"
         }
-        
+      
         try {
           let req = await axios.get(`${this.baseURL}/api/v1/venue/${venueId}`, {
             headers
-          })
+          });
 
-          return {
-            Rows: {
-              ...req.data
-            }
-          }
-        } catch(e: any) {
-          return e.response.data
+          return { ...req.data } as RWVenue;
+        } catch (e: any) {
+          return e.response.data;
         }
+
       }
 
       //async updateOrder(orderId: string, data: Record<string, any>): Promise<RWResponse | Record<string, any>> {
