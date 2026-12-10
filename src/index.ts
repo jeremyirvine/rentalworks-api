@@ -1,16 +1,18 @@
 import axios, {AxiosResponse} from 'axios'
-import { RWLoginResponse, RWResponse, 
-  BasicOrder as _BasicOrder, BasicTransfer as _BasicTransfer,
-  BasicOrderItem as _BasicOrderItem, RWWarehouse as _RWWarehouse,
-  BasicItem as _BasicItem } from "./types"
+import * as Types from "./types/types";
 import * as Errors from './errors'
 import * as Util from './util'
 
-export type BasicOrder = _BasicOrder;
-export type BasicTransfer = _BasicTransfer;
-export type BasicOrderItem = _BasicOrderItem;
-export type BasicItem = _BasicItem;
-export type RWWarehouse = _RWWarehouse;
+export type RWLoginResponse = Types.RWLoginResponse;
+export type RWResponse      = Types.RWResponse;
+export type RWWarehouse     = Types.RWWarehouse;
+
+export type BasicOrder      = Types.BasicOrder;
+export type BasicTransfer   = Types.BasicTransfer;
+export type BasicOrderItem  = Types.BasicOrderItem;
+export type BasicItem       = Types.BasicItem;
+export type BasicQuote      = Types.BasicQuote;
+export type BasicQuoteItem  = Types.BasicQuoteItem;
 
 export class RentalWorks {
 	baseURL: string;
@@ -78,7 +80,7 @@ export class RentalWorks {
 		}
 	}
 
-	async getQuotes(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
+	async getQuotes<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -139,7 +141,7 @@ export class RentalWorks {
 			let req = await axios.post(`${this.baseURL}/api/v1/quote/browse`, payload, { headers })
 			
 
-			return Util.parseResponseDeals(req.data)
+			return Util.parseResponseDeals(req.data).map(d => d.Rows as T);
 	}
 
 
@@ -425,7 +427,7 @@ export class RentalWorks {
 			return data.map(d => d.Rows as T);
 		}
 
-		async getQuoteItems(quoteId: string): Promise<RWResponse[]> {		
+		async getQuoteItems<T>(quoteId: string): Promise<T[]> {		
 			let headers = {
 				Authorization: `Bearer ${this.token}`,
 				'x-requested-with': "XMLHttpRequest"
@@ -443,7 +445,7 @@ export class RentalWorks {
 											"value": quoteId
 									}
 							},
-							"module": "Order",
+							"module": "OrderItemGrid",
 							"options": {},
 							"orderby": "ItemOrder asc",
 							"orderbydirection": "",
@@ -488,8 +490,9 @@ export class RentalWorks {
 									"PeriodTotal"
 							],
 							"uniqueids": {
-									"QuoteId": quoteId,
-									"RecType": "R"
+									"OrderId": quoteId,
+									"RecType": "R",
+                  "View": "ALL"
 							},
 							"boundids": {},
 							"filterfields": {},
@@ -524,7 +527,7 @@ export class RentalWorks {
 					page++
 				} while(page <= totalPages)
 
-				return data
+				return data.map(d => d.Rows as T);
 		}
 
 
