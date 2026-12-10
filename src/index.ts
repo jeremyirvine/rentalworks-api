@@ -1,13 +1,15 @@
 import axios, {AxiosResponse} from 'axios'
 import { RWLoginResponse, RWResponse, 
   BasicOrder as _BasicOrder, BasicTransfer as _BasicTransfer,
-  BasicOrderItem as _BasicOrderItem, RWWarehouse as _RWWarehouse } from "./types"
+  BasicOrderItem as _BasicOrderItem, RWWarehouse as _RWWarehouse,
+  BasicItem as _BasicItem } from "./types"
 import * as Errors from './errors'
 import * as Util from './util'
 
 export type BasicOrder = _BasicOrder;
 export type BasicTransfer = _BasicTransfer;
 export type BasicOrderItem = _BasicOrderItem;
+export type BasicItem = _BasicItem;
 export type RWWarehouse = _RWWarehouse;
 
 export class RentalWorks {
@@ -61,10 +63,7 @@ export class RentalWorks {
 
 	async checkAuth(): Promise<boolean> {
 		if(this.token.length <= 0) 
-		{
 			throw new Errors.RWNoTokenError()
-			return false
-		}
 
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
@@ -742,7 +741,7 @@ export class RentalWorks {
 				return ret	
 			}
 
-			async getItems(page: number, pageSize: number, search?: Record<string, any>): Promise<RWResponse[]> {
+			async getItems<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 				let payload: Record<any, any> = {
 					"miscfields": {
 							"length": 0
@@ -752,8 +751,8 @@ export class RentalWorks {
 					"orderby": "ICode asc",
 					"orderbydirection": "",
 					"top": 0,
-					"pageno": 1,
-					"pagesize": 100,
+					"pageno": page,
+					"pagesize": pageSize,
 					"searchfieldoperators": [
 					],
 					"searchfields": [
@@ -861,7 +860,7 @@ export class RentalWorks {
 					headers
 				})
 				
-				return Util.parseResponseDeals(req.data)
+				return Util.parseResponseDeals(req.data).map(d => d.Rows as T);
 			}
 
       async getOrder<T>(orderId: string): Promise<T> {
