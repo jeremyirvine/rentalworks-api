@@ -1,22 +1,31 @@
-
-
 import axios, {AxiosResponse} from 'axios'
-import * as Types from './types'
+import * as Types from "./types/types";
 import * as Errors from './errors'
 import * as Util from './util'
+
+export type RWLoginResponse = Types.RWLoginResponse;
+export type RWResponse      = Types.RWResponse;
+export type RWWarehouse     = Types.RWWarehouse;
+export type RWVenue         = Types.RWVenue;
+
+export type BasicOrder      = Types.BasicOrder;
+export type BasicTransfer   = Types.BasicTransfer;
+export type BasicOrderItem  = Types.BasicOrderItem;
+export type BasicItem       = Types.BasicItem;
+export type BasicQuote      = Types.BasicQuote;
+export type BasicQuoteItem  = Types.BasicQuoteItem;
 
 export class RentalWorks {
 	baseURL: string;
 	token: string;
 
 	constructor(baseURL: string, token?: string) {
-
 		this.baseURL = baseURL
 		if(!token) this.token = ""
 		else this.token = token
 	}
 
-	async login(username: string, password: string): Promise<Types.RWLoginResponse> {
+	async login(username: string, password: string): Promise<RWLoginResponse> {
 		let request = await axios.post(`${this.baseURL}/api/v1/jwt`, {
 			Username: username,
 			Password: password
@@ -36,7 +45,7 @@ export class RentalWorks {
 		}
 	}
 
-	async getWarehouses(): Promise<Types.RWResponse[]> {
+	async getWarehouses(): Promise<RWWarehouse[]> {
 		if(this.token.length <= 0)
 		{
 			throw new Errors.RWNoTokenError()
@@ -52,15 +61,12 @@ export class RentalWorks {
 			headers
 		})
 
-		return Util.parseResponseDeals(req.data)
+		return Util.parseResponseDeals(req.data).map(d => d.Rows as unknown as RWWarehouse)
 	}
 
 	async checkAuth(): Promise<boolean> {
 		if(this.token.length <= 0) 
-		{
 			throw new Errors.RWNoTokenError()
-			return false
-		}
 
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
@@ -75,7 +81,7 @@ export class RentalWorks {
 		}
 	}
 
-	async getQuotes(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+	async getQuotes<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -136,11 +142,11 @@ export class RentalWorks {
 			let req = await axios.post(`${this.baseURL}/api/v1/quote/browse`, payload, { headers })
 			
 
-			return Util.parseResponseDeals(req.data)
+			return Util.parseResponseDeals(req.data).map(d => d.Rows as T);
 	}
 
 
-	async getOrders(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+	async getOrders<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -178,6 +184,158 @@ export class RentalWorks {
 						"ALL"
 					]
 				},
+    "fields": [
+        {
+          "value": "OrderId",
+          "text": "OrderId",
+          "selected": true
+        },
+        {
+          "value": "OrderTypeId",
+          "text": "OrderTypeId",
+          "selected": true
+        },
+        {
+          "value": "OrderNumber",
+          "text": "OrderNumber",
+          "selected": true
+        },
+        {
+          "value": "NumberColor",
+          "text": "NumberColor",
+          "selected": true
+        },
+        {
+          "value": "Description",
+          "text": "Description",
+          "selected": true
+        },
+        {
+          "value": "DescriptionColor",
+          "text": "DescriptionColor",
+          "selected": true
+        },
+        {
+          "value": "Deal",
+          "text": "Deal",
+          "selected": true
+        },
+        {
+          "value": "UnassignedSubsColor",
+          "text": "UnassignedSubsColor",
+          "selected": true
+        },
+        {
+          "value": "StatusDate",
+          "text": "StatusDate",
+          "selected": true
+        },
+        {
+          "value": "Status",
+          "text": "Status",
+          "selected": true
+        },
+        {
+          "value": "StatusColor",
+          "text": "StatusColor",
+          "selected": true
+        },
+        {
+          "value": "Location",
+          "text": "Location",
+          "selected": true
+        },
+        {
+          "value": "Agent",
+          "text": "Agent",
+          "selected": true
+        },
+        {
+          "value": "WarehouseCode",
+          "text": "WarehouseCode",
+          "selected": true
+        },
+        {
+          "value": "WarehouseColor",
+          "text": "WarehouseColor",
+          "selected": true
+        },
+        {
+          "value": "Prep Warehouse",
+          "text": "Prep Warehouse",
+          "selected": true
+        },
+        {
+          "value": "PickDate",
+          "text": "PickDate",
+          "selected": true
+        },
+        {
+          "value": "EstimatedStartDate",
+          "text": "EstimatedStartDate",
+          "selected": true
+        },
+        {
+          "value": "TestDate",
+          "text": "TestDate",
+          "selected": true
+        },
+        {
+          "value": "PrepDate",
+          "text": "PrepDate",
+          "selected": true
+        },
+        {
+          "value": "EstimatedStopDate",
+          "text": "EstimatedStopDate",
+          "selected": true
+        },
+        {
+          "value": "Inbound Notes",
+          "text": "Inbound Notes",
+          "selected": true
+        },
+        {
+          "value": "OutDeliveryToLocation",
+          "text": "OutDeliveryToLocation",
+          "selected": true
+        },
+        {
+          "value": "ReferenceNumber",
+          "text": "ReferenceNumber",
+          "selected": true
+        },
+        {
+          "value": "Label Color",
+          "text": "Label Color",
+          "selected": true
+        },
+        {
+          "value": "Asset Notes",
+          "text": "Asset Notes",
+          "selected": true
+        },
+        {
+          "value": "Total",
+          "text": "Total",
+          "selected": true
+        },
+        {
+          "value": "PoNumberColor",
+          "text": "PoNumberColor",
+          "selected": true
+        },
+        {
+          "value": "Outbound Freight",
+          "text": "Outbound Freight",
+          "selected": true
+        },
+        {
+          "value": "Inbound Freight",
+          "text": "Inbound Freight",
+          "selected": true
+        }
+      ],
 				"requestid": "ce4d256e-8540-477e-b87f-6be75cc3db1d",
 				"clientVersion": "2019.1.2.170"
 			}
@@ -199,14 +357,14 @@ export class RentalWorks {
 			}
 
 			let req = await axios.post(`${this.baseURL}/api/v1/order/browse`, payload, { headers })
-			
+      let data = Util.parseResponseDeals(req.data);
 
-			return Util.parseResponseDeals(req.data)
+      return data.map(d => d.Rows as T);
 		}
 
 
 
-	async getTransfers(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+	async getTransfers<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
@@ -265,11 +423,12 @@ export class RentalWorks {
 			}
 
 			let req = await axios.post(`${this.baseURL}/api/v1/transferorder/browse`, payload, { headers })
+      let data = Util.parseResponseDeals(req.data);
 
-			return Util.parseResponseDeals(req.data)
+			return data.map(d => d.Rows as T);
 		}
 
-		async getQuoteItems(quoteId: string): Promise<Types.RWResponse[]> {		
+		async getQuoteItems<T>(quoteId: string): Promise<T[]> {		
 			let headers = {
 				Authorization: `Bearer ${this.token}`,
 				'x-requested-with': "XMLHttpRequest"
@@ -278,7 +437,7 @@ export class RentalWorks {
 			let pageSize = 500
 			let page = 1
 			let totalPages = 1
-			let data: Types.RWResponse[] = []
+			let data: RWResponse[] = []
 			do {
 				let payload: Record<string, any> = {
 							"miscfields": {
@@ -287,7 +446,7 @@ export class RentalWorks {
 											"value": quoteId
 									}
 							},
-							"module": "Order",
+							"module": "OrderItemGrid",
 							"options": {},
 							"orderby": "ItemOrder asc",
 							"orderbydirection": "",
@@ -332,8 +491,9 @@ export class RentalWorks {
 									"PeriodTotal"
 							],
 							"uniqueids": {
-									"QuoteId": quoteId,
-									"RecType": "R"
+									"OrderId": quoteId,
+									"RecType": "R",
+                  "View": "ALL"
 							},
 							"boundids": {},
 							"filterfields": {},
@@ -368,12 +528,12 @@ export class RentalWorks {
 					page++
 				} while(page <= totalPages)
 
-				return data
+				return data.map(d => d.Rows as T);
 		}
 
 
 
-		async getOrderItems(orderId: string): Promise<Types.RWResponse[]> {		
+		async getOrderItems<T>(orderId: string): Promise<T[]> {		
 			let headers = {
 				Authorization: `Bearer ${this.token}`,
 				'x-requested-with': "XMLHttpRequest"
@@ -382,7 +542,7 @@ export class RentalWorks {
 			let pageSize = 500
 			let page = 1
 			let totalPages = 1
-			let data: Types.RWResponse[] = []
+			let data: RWResponse[] = []
 			do {
 				let payload: Record<string, any> = {
 							"miscfields": {
@@ -473,119 +633,119 @@ export class RentalWorks {
 					page++
 				} while(page <= totalPages)
 
-				return data
+				return data.map(d =>  d.Rows as T);
 			}
 
 
-			async insertLineItem(orderId: string, itemId: string): Promise<AxiosResponse<any>> {
-				let headers = {
-					Authorization: `Bearer ${this.token}`,
-					'x-requested-with': "XMLHttpRequest"
-				}
+			//async insertLineItem(orderId: string, itemId: string): Promise<AxiosResponse<any>> {
+			//	let headers = {
+			//		Authorization: `Bearer ${this.token}`,
+			//		'x-requested-with': "XMLHttpRequest"
+			//	}
 
-				let payload = {
-					"OrderId": orderId,
-					"BelowOrderItemId": itemId,
-					"PrimaryItemId": ""
-				}
+			//	let payload = {
+			//		"OrderId": orderId,
+			//		"BelowOrderItemId": itemId,
+			//		"PrimaryItemId": ""
+			//	}
 
-				let req = await axios.post(`${this.baseURL}/api/v1/orderitem/insertlineitem`, payload, {
-					headers
-				})
+			//	let req = await axios.post(`${this.baseURL}/api/v1/orderitem/insertlineitem`, payload, {
+			//		headers
+			//	})
 
-				return req
-			}
+			//	return req
+			//}
 
-			async addSingleItemToOrderBottom(orderId: string, item: any, belowItemId: string): Promise<Record<string, any> | false> {
-				try {
-					let headers = {
-							Authorization: `Bearer ${this.token}`,
-							'x-requested-with': "XMLHttpRequest"
-					}
+			//async addSingleItemToOrderBottom(orderId: string, item: any, belowItemId: string): Promise<Record<string, any> | false> {
+			//	try {
+			//		let headers = {
+			//				Authorization: `Bearer ${this.token}`,
+			//				'x-requested-with': "XMLHttpRequest"
+			//		}
 
-					let lireq = this.insertLineItem(orderId, belowItemId)
+			//		let lireq = this.insertLineItem(orderId, belowItemId)
 
-					let req = await axios.post(`${this.baseURL}/api/v1/orderitem`, 
-					{
-						...item,
-						OrderId: orderId
-					}, {
-						headers
-					})
+			//		let req = await axios.post(`${this.baseURL}/api/v1/orderitem`, 
+			//		{
+			//			...item,
+			//			OrderId: orderId
+			//		}, {
+			//			headers
+			//		})
 
-					return req.data
-				} catch(e) {
-					return false
-				}
-			}	
+			//		return req.data
+			//	} catch(e) {
+			//		return false
+			//	}
+			//}	
 
-			async addItemToOrder(orderId: string, itemId: string, items: Record<string, any>[], progress: (current: number, max: number) => void): Promise<any[]> {
-				let ret: any[] = []
-				
-				let headers = {
-            Authorization: `Bearer ${this.token}`,
-            'x-requested-with': "XMLHttpRequest"
-        }
+			//async addItemToOrder(orderId: string, itemId: string, items: Record<string, any>[], progress: (current: number, max: number) => void): Promise<any[]> {
+			//	let ret: any[] = []
+			//	
+			//	let headers = {
+      //      Authorization: `Bearer ${this.token}`,
+      //      'x-requested-with': "XMLHttpRequest"
+      //  }
 
-        let payload = [
-            ...items
-        ]
+      //  let payload = [
+      //      ...items
+      //  ]
 
-        let lineItems: string[] = []
+      //  let lineItems: string[] = []
 
-        let prg = 0
-        let maxProgress = items.length * 2
+      //  let prg = 0
+      //  let maxProgress = items.length * 2
 
-        for (let i = 0; i < items.length; i++) {
-            let req = await this.insertLineItem(orderId, itemId)
+      //  for (let i = 0; i < items.length; i++) {
+      //      let req = await this.insertLineItem(orderId, itemId)
 
-            while (req.data.StatusCode === 500 && req.data.Message.includes("deadlock")) {
-                req = await this.insertLineItem(orderId, itemId)
-            }
+      //      while (req.data.StatusCode === 500 && req.data.Message.includes("deadlock")) {
+      //          req = await this.insertLineItem(orderId, itemId)
+      //      }
 
 
-            let { OrderItemId } = req.data
+      //      let { OrderItemId } = req.data
 
-            lineItems[i] = OrderItemId
+      //      lineItems[i] = OrderItemId
 
-            prg++
-            progress(prg, maxProgress)
-        }
+      //      prg++
+      //      progress(prg, maxProgress)
+      //  }
 
-        for (let i = 0; i < items.length; i++) {
-            let req = await axios.post(`${this.baseURL}/api/v1/orderitem/many`, [{
-                ...items[i],
-                OrderItemId: lineItems[i],
-								OrderId: orderId
-            }], {
-                headers: headers
-            }).catch(async (reason) => {
-                await this.rwAddItemToOrder__Cleanup(lineItems)
-            })
+      //  for (let i = 0; i < items.length; i++) {
+      //      let req = await axios.post(`${this.baseURL}/api/v1/orderitem/many`, [{
+      //          ...items[i],
+      //          OrderItemId: lineItems[i],
+			//					OrderId: orderId
+      //      }], {
+      //          headers: headers
+      //      }).catch(async (reason) => {
+      //          await this.rwAddItemToOrder__Cleanup(lineItems)
+      //      })
 
-            req = await axios.post(`${this.baseURL}/api/v1/orderitem/many`, [{
-                ...items[i],
-                OrderItemId: lineItems[i],
-								OrderId: orderId
-            }], {
-                headers: headers
-            }).catch(async (reason) => {
-                await this.rwAddItemToOrder__Cleanup(lineItems)
-            })
+      //      req = await axios.post(`${this.baseURL}/api/v1/orderitem/many`, [{
+      //          ...items[i],
+      //          OrderItemId: lineItems[i],
+			//					OrderId: orderId
+      //      }], {
+      //          headers: headers
+      //      }).catch(async (reason) => {
+      //          await this.rwAddItemToOrder__Cleanup(lineItems)
+      //      })
 
-						if(req && req.data) {
-							ret.push(req.data[0].Result.Value)
-						}
+			//			if(req && req.data) {
+			//				ret.push(req.data[0].Result.Value)
+			//			}
 
-            prg++
-            progress(prg, maxProgress)
-        }
+      //      prg++
+      //      progress(prg, maxProgress)
+      //  }
 
-        progress(0, 1) // reset progress bar
-				return ret	
-			}
+      //  progress(0, 1) // reset progress bar
+			//	return ret	
+			//}
 
-			async getItems(page: number, pageSize: number, search?: Record<string, any>): Promise<Types.RWResponse[]> {
+			async getItems<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
 				let payload: Record<any, any> = {
 					"miscfields": {
 							"length": 0
@@ -595,8 +755,8 @@ export class RentalWorks {
 					"orderby": "ICode asc",
 					"orderbydirection": "",
 					"top": 0,
-					"pageno": 1,
-					"pagesize": 100,
+					"pageno": page,
+					"pagesize": pageSize,
 					"searchfieldoperators": [
 					],
 					"searchfields": [
@@ -704,10 +864,10 @@ export class RentalWorks {
 					headers
 				})
 				
-				return Util.parseResponseDeals(req.data)
+				return Util.parseResponseDeals(req.data).map(d => d.Rows as T);
 			}
 
-      async getOrder(orderId: string): Promise<Types.RWResponse | Record<string, any>> {
+      async getOrder<T>(orderId: string): Promise<T> {
         let headers = {
           'Authorization': `Bearer ${this.token}`,
           'x-requested-with': "XMLHttpRequest"
@@ -719,71 +879,66 @@ export class RentalWorks {
           })
 
           return {
-            Rows: {
               ...req.data
-            }
-          }
+          } as T;
         } catch(e: any) {
           return e.response.data
         }
       }
 
-      async getVenue(venueId: string): Promise<Types.RWResponse | Record<string, any>> {
+      async getVenue(venueId: string): Promise<RWVenue> {
         
         let headers = {
           'Authorization': `Bearer ${this.token}`,
           'x-requested-with': "XMLHttpRequest"
         }
-        
+      
         try {
           let req = await axios.get(`${this.baseURL}/api/v1/venue/${venueId}`, {
             headers
-          })
+          });
 
-          return {
-            Rows: {
-              ...req.data
-            }
-          }
-        } catch(e: any) {
-          return e.response.data
+          return { ...req.data } as RWVenue;
+        } catch (e: any) {
+          return e.response.data;
         }
+
       }
 
-      async updateOrder(orderId: string, data: Record<string, any>): Promise<Types.RWResponse | Record<string, any>> {
-        let headers = {
-          'Authorization': `Bearer ${this.token}`,
-          'x-requested-with': "XMLHttpRequest"
-        }
-        
-        try {
-          let req = await axios.put(`${this.baseURL}/api/v1/order/${orderId}`, {
-            ...data,
-            "OrderId": orderId
-          }, {
-            headers
-          })
-          
-          return {
-            Rows: {
-              ...req.data
-            }
-          }
-        } catch(e: any) {
-          return e.response.data
-        }
-      }
+      //async updateOrder(orderId: string, data: Record<string, any>): Promise<RWResponse | Record<string, any>> {
+      //  let headers = {
+      //    'Authorization': `Bearer ${this.token}`,
+      //    'x-requested-with': "XMLHttpRequest"
+      //  }
+      //  
+      //  try {
+      //    let req = await axios.put(`${this.baseURL}/api/v1/order/${orderId}`, {
+      //      ...data,
+      //      "OrderId": orderId
+      //    }, {
+      //      headers
+      //    })
+      //    
+      //    return {
+      //      Rows: {
+      //        ...req.data
+      //      }
+      //    }
+      //  } catch(e: any) {
+      //    return e.response.data
+      //  }
+      //}
 
-			async rwAddItemToOrder__Cleanup(lineItems: string[]) {
-				let headers = {
-            'Authorization': `Bearer ${this.token}`,
-            'x-requested-with': "XMLHttpRequest"
-        }
-				for (let i = 0; i < lineItems.length; i++) {
-						await axios.delete(`${this.baseURL}/api/v1/orderitem/${lineItems[i]}`, {
-								headers: headers
-						}).catch(reason => { })
-				}
-		};
+		//	async rwAddItemToOrder__Cleanup(lineItems: string[]) {
+		//		let headers = {
+    //        'Authorization': `Bearer ${this.token}`,
+    //        'x-requested-with': "XMLHttpRequest"
+    //    }
+		//		for (let i = 0; i < lineItems.length; i++) {
+		//				await axios.delete(`${this.baseURL}/api/v1/orderitem/${lineItems[i]}`, {
+		//						headers: headers
+		//				}).catch(reason => { })
+		//		}
+		//};
 }
 

@@ -1,4 +1,4 @@
-import * as Types from './types'
+import * as Types from './types/types'
 
 export const parseResponseDeals = (deals: any): Types.RWResponse[] => {
     let ret: Types.RWResponse[] = []
