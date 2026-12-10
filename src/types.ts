@@ -277,6 +277,51 @@ export type BasicOrderItem = {
   ModifiedDateTime: string,
 }
 
+export type RWWarehouse = {
+    WarehouseId: string,
+    Warehouse: string,
+    WarehouseCode: string,
+    Attention: string,
+    Address1: string,
+    Address2: string,
+    City: string,
+    State: string,
+    ZipCode: string,
+    CountryId: string,
+    Country: string,
+    CountryCodeIsoAlpha2: string,
+    CountryCodePhone: number,
+    Phone: string,
+    Fax: string,
+    CurrencyId: string,
+    CurrencyCode: string,
+    Currency: string,
+    AutoUpdateUnitValueOnReceivingHigherCostItem: boolean,
+    MarkupReplacementCost: boolean,
+    ReplacementCostMarkupPercent: number,
+    SalesRestockPercent: number,
+    StagingCompleteComponents: string,
+    AllowNegativeInventory: boolean,
+    PromptForCheckOutExceptions: boolean,
+    PromptForCheckInExceptions: boolean,
+    ExchangedItemsRepairByDefault: boolean,
+    RentalBarCodeRangeId: string,
+    RentalBarCodeRange: string,
+    SalesBarCodeRangeId: string,
+    SalesBarCodeRange: string,
+    RentalFixedAssetBarCodeRangeId: string,
+    RentalFixedAssetBarCodeRange: string,
+    Inactive: boolean,
+    _HasImport: boolean,
+    _HasDocuments: boolean,
+    CreatedByUserId: string,
+    CreatedByUserName: string,
+    CreatedDateTime: string,
+    ModifiedByUserId: string,
+    ModifiedByUserName: string,
+    ModifiedDateTime: string
+}
+
 export type RWHeaders = {
 	Authorization: string;
 	'x-request-with': string;

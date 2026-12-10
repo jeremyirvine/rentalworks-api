@@ -1,13 +1,14 @@
 import axios, {AxiosResponse} from 'axios'
 import { RWLoginResponse, RWResponse, 
   BasicOrder as _BasicOrder, BasicTransfer as _BasicTransfer,
-  BasicOrderItem as _BasicOrderItem } from "./types"
+  BasicOrderItem as _BasicOrderItem, RWWarehouse as _RWWarehouse } from "./types"
 import * as Errors from './errors'
 import * as Util from './util'
 
 export type BasicOrder = _BasicOrder;
 export type BasicTransfer = _BasicTransfer;
 export type BasicOrderItem = _BasicOrderItem;
+export type RWWarehouse = _RWWarehouse;
 
 export class RentalWorks {
 	baseURL: string;
@@ -39,7 +40,7 @@ export class RentalWorks {
 		}
 	}
 
-	async getWarehouses(): Promise<RWResponse[]> {
+	async getWarehouses(): Promise<RWWarehouse[]> {
 		if(this.token.length <= 0)
 		{
 			throw new Errors.RWNoTokenError()
@@ -55,7 +56,7 @@ export class RentalWorks {
 			headers
 		})
 
-		return Util.parseResponseDeals(req.data)
+		return Util.parseResponseDeals(req.data).map(d => d.Rows as unknown as RWWarehouse)
 	}
 
 	async checkAuth(): Promise<boolean> {
