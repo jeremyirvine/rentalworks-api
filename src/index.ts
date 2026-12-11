@@ -36,7 +36,7 @@ export class RentalWorks {
 				Token: ""
 			}
 		}
-		
+
 		this.token = request.data.access_token
 
 		return {
@@ -56,7 +56,7 @@ export class RentalWorks {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
 		}
-	
+
 		let req = await axios.post(`${this.baseURL}/api/v1/warehouse/browse`, {}, {
 			headers
 		})
@@ -65,14 +65,14 @@ export class RentalWorks {
 	}
 
 	async checkAuth(): Promise<boolean> {
-		if(this.token.length <= 0) 
+		if(this.token.length <= 0)
 			throw new Errors.RWNoTokenError()
 
 		let headers = {
 			Authorization: `Bearer ${this.token}`,
 			'x-requested-with': "XMLHttpRequest"
 		}
-		
+
 		try {
 			let req = await axios.get(`${this.baseURL}/api/v1/account/session`, { headers })
 			return true
@@ -130,7 +130,7 @@ export class RentalWorks {
 							let key = Object.keys(search)[i]
 							let value = search[key]
 
-							payload.searchcondition.push("and")   
+							payload.searchcondition.push("and")
 							payload.searchfieldoperators.push("like")
 							payload.searchfields.push(key)
 							payload.searchfieldtypes.push("text")
@@ -140,7 +140,7 @@ export class RentalWorks {
 			}
 
 			let req = await axios.post(`${this.baseURL}/api/v1/quote/browse`, payload, { headers })
-			
+
 
 			return Util.parseResponseDeals(req.data).map(d => d.Rows as T);
 	}
@@ -347,7 +347,7 @@ export class RentalWorks {
 							let key = Object.keys(search)[i]
 							let value = search[key]
 
-							payload.searchcondition.push("and")   
+							payload.searchcondition.push("and")
 							payload.searchfieldoperators.push("like")
 							payload.searchfields.push(key)
 							payload.searchfieldtypes.push("text")
@@ -413,7 +413,7 @@ export class RentalWorks {
 							let key = Object.keys(search)[i]
 							let value = search[key]
 
-							payload.searchcondition.push("and")   
+							payload.searchcondition.push("and")
 							payload.searchfieldoperators.push("like")
 							payload.searchfields.push(key)
 							payload.searchfieldtypes.push("text")
@@ -428,7 +428,7 @@ export class RentalWorks {
 			return data.map(d => d.Rows as T);
 		}
 
-		async getQuoteItems<T>(quoteId: string): Promise<T[]> {		
+		async getQuoteItems<T>(quoteId: string): Promise<T[]> {
 			let headers = {
 				Authorization: `Bearer ${this.token}`,
 				'x-requested-with': "XMLHttpRequest"
@@ -533,7 +533,7 @@ export class RentalWorks {
 
 
 
-		async getOrderItems<T>(orderId: string): Promise<T[]> {		
+		async getOrderItems<T>(orderId: string): Promise<T[]> {
 			let headers = {
 				Authorization: `Bearer ${this.token}`,
 				'x-requested-with': "XMLHttpRequest"
@@ -665,7 +665,7 @@ export class RentalWorks {
 
 			//		let lireq = this.insertLineItem(orderId, belowItemId)
 
-			//		let req = await axios.post(`${this.baseURL}/api/v1/orderitem`, 
+			//		let req = await axios.post(`${this.baseURL}/api/v1/orderitem`,
 			//		{
 			//			...item,
 			//			OrderId: orderId
@@ -677,11 +677,11 @@ export class RentalWorks {
 			//	} catch(e) {
 			//		return false
 			//	}
-			//}	
+			//}
 
 			//async addItemToOrder(orderId: string, itemId: string, items: Record<string, any>[], progress: (current: number, max: number) => void): Promise<any[]> {
 			//	let ret: any[] = []
-			//	
+			//
 			//	let headers = {
       //      Authorization: `Bearer ${this.token}`,
       //      'x-requested-with': "XMLHttpRequest"
@@ -742,7 +742,7 @@ export class RentalWorks {
       //  }
 
       //  progress(0, 1) // reset progress bar
-			//	return ret	
+			//	return ret
 			//}
 
 			async getItems<T>(page: number, pageSize: number, search?: Record<string, any>): Promise<T[]> {
@@ -851,7 +851,7 @@ export class RentalWorks {
 								let key = Object.keys(search)[i]
 								let value = search[key]
 
-								payload.searchcondition.push("and")   
+								payload.searchcondition.push("and")
 								payload.searchfieldoperators.push("like")
 								payload.searchfields.push(key)
 								payload.searchfieldtypes.push("text")
@@ -859,21 +859,32 @@ export class RentalWorks {
 								payload.searchseparators.push(",")
 						}
 				}
-				
+
 				let req = await axios.post(`${this.baseURL}/api/v1/orderitem/validateicoderental/browse`, payload, {
 					headers
 				})
-				
+
 				return Util.parseResponseDeals(req.data).map(d => d.Rows as T);
 			}
 
-      async getOrder<T>(orderId: string): Promise<T> {
+      async getOrder<T>(orderNumber: string): Promise<T> {
         let headers = {
           'Authorization': `Bearer ${this.token}`,
           'x-requested-with': "XMLHttpRequest"
         }
-        
+
         try {
+          let orderSearch = await this.getOrders<BasicOrder>(1, 1, { OrderNumber: orderNumber });
+          let orderId: string = "";
+          orderSearch.forEach(order => {
+            if (order.OrderNumber == orderNumber) {
+              orderId = order.OrderId;
+            }
+          })
+
+          if (orderId.length == 0)
+            throw new Error(`Could not find order with number ${orderNumber}`);
+
           let req = await axios.get(`${this.baseURL}/api/v1/order/${orderId}`, {
             headers
           })
@@ -887,12 +898,12 @@ export class RentalWorks {
       }
 
       async getVenue(venueId: string): Promise<RWVenue> {
-        
+
         let headers = {
           'Authorization': `Bearer ${this.token}`,
           'x-requested-with': "XMLHttpRequest"
         }
-      
+
         try {
           let req = await axios.get(`${this.baseURL}/api/v1/venue/${venueId}`, {
             headers
@@ -910,7 +921,7 @@ export class RentalWorks {
       //    'Authorization': `Bearer ${this.token}`,
       //    'x-requested-with': "XMLHttpRequest"
       //  }
-      //  
+      //
       //  try {
       //    let req = await axios.put(`${this.baseURL}/api/v1/order/${orderId}`, {
       //      ...data,
@@ -918,7 +929,7 @@ export class RentalWorks {
       //    }, {
       //      headers
       //    })
-      //    
+      //
       //    return {
       //      Rows: {
       //        ...req.data
@@ -941,4 +952,3 @@ export class RentalWorks {
 		//		}
 		//};
 }
-
